@@ -1,30 +1,23 @@
-using UnityEditor.ShaderGraph.Internal;
+using FishNet.Object;
 using UnityEngine;
-using UnityEngine.UIElements;
 
-public class PlayerController : MonoBehaviour {
+public class PlayerController : NetworkBehaviour
+{
     private float speed = 20.0f;
     private float turnSpeed = 45.0f;
     private float horizontalInput;
     private float forwardInput;
-    private Rigidbody rb;
 
-    public string inputID;
-    //float forwardInput = Input.GetAxis("Vertical" + inputID);
-    //float desiredVelocity = maxVelocity * forwardInput 
-    //rb.AddForce( transform.forward*desiredVelocity - rb.linearVelocity, ForceMode.VelocityChange 
-
-    //float turnInput = Input.GetAxis("Horizontal" + inputID);
-    //rb.AddTorque(transform.up * targetAngularVelocity, ForceMode.VelocityChange);
-    //rb.angularDamping = 0.f;
-
-    void Start()
-    {
-
+    public override void OnStartClient() {
+        if (!base.IsOwner) return;
+        GameObject mainCam = GameObject.FindWithTag("MainCamera");
+        FollowPlayer followScript = mainCam.GetComponent<FollowPlayer>();
+        followScript.player = this.gameObject;
     }
     void Update() {
-        horizontalInput = Input.GetAxis("Horizontal" + inputID);
-        forwardInput = Input.GetAxis("Vertical" + inputID);
+        if (!base.IsOwner) return;
+        horizontalInput = Input.GetAxis("Horizontal");
+        forwardInput = Input.GetAxis("Vertical");
         transform.Translate(Vector3.forward * Time.deltaTime * speed * forwardInput);
         if (forwardInput > 0 && horizontalInput != 0) {
             transform.Rotate(Vector3.up, turnSpeed * horizontalInput * Time.deltaTime);
